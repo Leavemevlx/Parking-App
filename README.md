@@ -1,42 +1,97 @@
-### 🚗 Parking-App
+# 🚗 Parking-App
 
-A Python/Flask web app for managing parking spaces with an interactive dashboard and SQLite storage. 
+Parking-App is a Python/Flask web application for managing and reserving parking spaces through a simple interactive dashboard. Parking availability and reservations are stored locally using SQLite, allowing data to persist between sessions.
 
-### 📌 Features
+## 📌 Features
 
-* **Interactive Dashboard:** Real-time spot availability tracking.
-* **Spot Reservation:** Easy selection and booking interface.
-* **Persistent Storage:** Local SQLite database ensures data retention.
+* **Interactive Dashboard** — View parking spaces and their current availability.
+* **Spot Reservations** — Select and reserve available parking spaces.
+* **Availability Tracking** — Quickly see which parking spots are available or occupied.
+* **Persistent Storage** — Parking and reservation data is stored using SQLite.
+* **Simple Web Interface** — Clean frontend built with HTML and CSS.
 
-### 🛠️ Tech Stack
+## 🛠️ Tech Stack
 
 * **Backend:** Python, Flask
-* **Database:** SQLite (SQLAlchemy)
+* **Database:** SQLite
+* **ORM:** Flask-SQLAlchemy
 * **Frontend:** HTML5, CSS3
 
-### 🚀 Getting Started
+## 🚀 Getting Started
 
-Follow these steps to run the project locally. 
+Follow the steps below to run Parking-App locally.
 
 ### Prerequisites
 
-Installed Python and pip. 
+Make sure you have the following installed:
 
-### Installation & Setup
+* Python
+* pip
+* Git
 
-1. **Clone and enter:** git clone https://github.com/Leavemevlx/Parking-App.git && cd Parking-App
-2. **Install dependencies:** pip install flask flask-sqlalchemy
-3. **Run server:** python app.py
-4. **Access:** Open http://127.0.0.1:5000/
+### Installation
 
-### 📂 Project Structure
+1. Clone the repository:
 
-text
+```bash
+git clone https://github.com/Leavemevlx/Parking-App.git
+```
 
+2. Navigate into the project folder:
+
+```bash
+cd Parking-App
+```
+
+3. Install the required dependencies:
+
+```bash
+pip install flask flask-sqlalchemy
+```
+
+4. Start the Flask application:
+
+```bash
+python app.py
+```
+
+5. Open your browser and go to:
+
+```text
+http://127.0.0.1:5000/
+```
+
+## 📂 Project Structure
+
+```text
 Parking-App/
-├── instance/         # SQLite DB
-├── templates/        # HTML templates
-├── app.py            # Flask logic
-└── README.md         # Documentation
+│
+├── instance/
+│   └── ...                 # SQLite database files
+│
+├── templates/
+│   └── ...                 # HTML templates
+│
+├── app.py                  # Main Flask application and backend logic
+└── README.md               # Project documentation
+```
 
-Use code with caution.
+## 💾 Database
+
+Parking-App uses **SQLite** with **Flask-SQLAlchemy** to manage application data. The database stores parking space information and reservation data so that changes remain available after restarting the application.
+
+## ▶️ Running the Application
+
+After starting the server with:
+
+```bash
+python app.py
+```
+
+Flask will run the application locally. Visit:
+
+```text
+http://127.0.0.1:5000/
+```
+
+to access the parking dashboard.
