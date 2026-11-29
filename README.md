@@ -1,97 +1,97 @@
-# 🚗 Parking-App
+# Parking-App
 
-Parking-App is a Python/Flask web application for managing and reserving parking spaces through a simple interactive dashboard. Parking availability and reservations are stored locally using SQLite, allowing data to persist between sessions.
+Parking-App is a small Flask app for viewing parking lots and updating their
+current occupancy. Flask handles browser requests, Flask-SQLAlchemy reads and
+writes the configured database, and Jinja templates render the pages.
 
-## 📌 Features
+## How to think about the app
 
-* **Interactive Dashboard** — View parking spaces and their current availability.
-* **Spot Reservations** — Select and reserve available parking spaces.
-* **Availability Tracking** — Quickly see which parking spots are available or occupied.
-* **Persistent Storage** — Parking and reservation data is stored using SQLite.
-* **Simple Web Interface** — Clean frontend built with HTML and CSS.
+Think of each interaction as **request → database → response**:
 
-## 🛠️ Tech Stack
+1. A browser requests a page or submits an occupancy action.
+2. A Flask route reads or updates a `ParkingLot` row.
+3. The route renders a template or redirects back to the dashboard.
+4. The dashboard calculates open spaces as `total_spots - spots_taken`.
 
-* **Backend:** Python, Flask
-* **Database:** SQLite
-* **ORM:** Flask-SQLAlchemy
-* **Frontend:** HTML5, CSS3
+The database is the source of truth for the current count. The app tracks a
+count per lot, not individual numbered spaces or named reservations.
 
-## 🚀 Getting Started
+## Request flow
 
-Follow the steps below to run Parking-App locally.
+```mermaid
+flowchart TD
+    Browser[Browser]
+    Home{Request}
+    DB[(Database configured by DATABASE_URL)]
 
-### Prerequisites
+    Browser --> Home
+    Home -->|GET /| List[Load all ParkingLot rows]
+    List --> Sort[Sort by spots_taken]
+    Sort --> Dashboard[Render index.html]
+    DB --> List
+    Dashboard -->|View Details| DetailRequest[GET /lot/lot_id]
+    DetailRequest --> Detail[Load one ParkingLot]
+    DB --> Detail
+    Detail --> LotPage[Render lot.html]
+    LotPage -->|Open directions| Maps[Google Maps or Apple Maps]
 
-Make sure you have the following installed:
-
-* Python
-* pip
-* Git
-
-### Installation
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/Leavemevlx/Parking-App.git
+    Dashboard -->|POST /take_spot/lot_id| Take[Load lot and increment spots_taken]
+    Dashboard -->|POST /free_spot/lot_id| Free[Load lot; decrement if count is above zero]
+    Take -->|Commit| DB
+    Free -->|Commit when decremented| DB
+    Take --> Redirect[Redirect to GET /]
+    Free --> Redirect
+    Redirect --> Browser
 ```
 
-2. Navigate into the project folder:
+`ParkingLot` is the active data model for the dashboard and occupancy actions.
+`SpotEvent` is defined in the code, but the current routes do not create event
+records.
 
-```bash
-cd Parking-App
-```
+## Local setup
 
-3. Install the required dependencies:
+Install Python 3.14 and PostgreSQL 19. From the project folder, run:
 
-```bash
-pip install flask flask-sqlalchemy
-```
+    python -m venv venv
+    .\venv\Scripts\python.exe -m pip install Flask==3.1.3 Flask-SQLAlchemy==3.1.1 SQLAlchemy==2.0.51 psycopg2-binary==2.9.12
 
-4. Start the Flask application:
+On a fresh PostgreSQL install, connect as postgres in psql and run:
 
-```bash
-python app.py
-```
+    CREATE ROLE parkcloud_app LOGIN;
+    \password parkcloud_app
+    CREATE DATABASE parkcloud_dev OWNER parkcloud_app;
+    \q
 
-5. Open your browser and go to:
+In each new PowerShell terminal, set DATABASE_URL for the local app.
+Enter the app password only when prompted.
 
-```text
-http://127.0.0.1:5000/
-```
+    $pw = Read-Host 'Password for parkcloud_app' -AsSecureString
+    $encoded = [uri]::EscapeDataString([System.Net.NetworkCredential]::new('', $pw).Password)
+    $env:DATABASE_URL = "postgresql+psycopg2://parkcloud_app:${encoded}@127.0.0.1:5432/parkcloud_dev"
+    Remove-Variable pw, encoded
 
-## 📂 Project Structure
+On a new database, run:
 
-```text
-Parking-App/
-│
-├── instance/
-│   └── ...                 # SQLite database files
-│
-├── templates/
-│   └── ...                 # HTML templates
-│
-├── app.py                  # Main Flask application and backend logic
-└── README.md               # Project documentation
-```
+    .\venv\Scripts\python.exe -m flask --app app shell
 
-## 💾 Database
+At the Python prompt, run:
 
-Parking-App uses **SQLite** with **Flask-SQLAlchemy** to manage application data. The database stores parking space information and reservation data so that changes remain available after restarting the application.
+    db.create_all()
+    exit()
 
-## ▶️ Running the Application
+Start the server and open <http://127.0.0.1:5000/>:
 
-After starting the server with:
+    .\venv\Scripts\python.exe -m flask --app app run
 
-```bash
-python app.py
-```
+## Current scope
 
-Flask will run the application locally. Visit:
+- `GET /` displays lots sorted by current occupancy and shows available spots.
+- `GET /lot/<lot_id>` displays one lot and links to map directions.
+- `POST /take_spot/<lot_id>` increments a lot's occupied-space count.
+- `POST /free_spot/<lot_id>` decrements the count when it is above zero.
 
-```text
-http://127.0.0.1:5000/
-```
-
-to access the parking dashboard.
+Occupancy updates currently have no authorization or CSRF protection. The
+routes also do not handle unknown lot IDs or prevent taking a spot when a lot
+is full; these are follow-up improvements, not guarantees of the current
+behavior. The app currently starts with Flask debug mode enabled, so keep it
+local and disable debug mode before deployment.
