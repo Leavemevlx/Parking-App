@@ -1,5 +1,6 @@
+__pycache__/
+instance/
+.env
+*.db
 venv/
 .venv/
-.env
-.env.*
-!.env.example

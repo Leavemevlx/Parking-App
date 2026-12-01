@@ -29,11 +29,11 @@
                         <p class="card-text" ,>{{ lot.total_spots - lot.spots_taken }} spots left</p>
                         <div class="d-flex gap-3">
 
-                           <a href="{{ url_for('lot', lot_id=lot.id) }}" class="btn btn-info">View Details</a>
+                           <a href="{{ url_for('pages.lot', lot_id=lot.id) }}" class="btn btn-info">View Details</a>
                             <!-- Button for the take spot -->
 
                             {% if lot.total_spots - lot.spots_taken > 0 %}
-                            <form action="{{ url_for('take_spot', lot_id=lot.id) }}" method="post" style="margin: 0;">
+                            <form action="{{ url_for('pages.take_spot', lot_id=lot.id) }}" method="post" style="margin: 0;">
                                 <button type="submit" class="btn btn-primary btn-car">Take Spot</button>
                             </form>
                             {% else %}
@@ -42,7 +42,7 @@
                             <!-- Button for the free spot -->
 
                             {% if lot.spots_taken > 0 %}
-                            <form action="{{ url_for('free_spot', lot_id=lot.id) }}" method="post" style="margin: 0;">
+                            <form action="{{ url_for('pages.free_spot', lot_id=lot.id) }}" method="post" style="margin: 0;">
                                 <button type="submit" class="btn btn-primary">Free Spot</button>
                             </form>
                             {% endif %}
