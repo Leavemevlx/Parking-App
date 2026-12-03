@@ -1,4 +1,4 @@
-ef record_event(data):
+def record_event(data):
     """Returns (event, created). created=False means a duplicate we ignored."""
     # TODO: check required fields (event_id, device_id, spot_id, event_type,
     #       occurred_at) -> ServiceError(..., 400)
@@ -39,8 +39,7 @@ def get_spots_for_lot(lot_id):
     ...
 
 
-def create_lot(name, address=None):
-    ...
+def create_lot(name, address=None): ...
 
 
 def add_spots(lot_id, labels):
